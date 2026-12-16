@@ -359,6 +359,13 @@ def editar_como_yo(local_id: str) -> str:
 
 
 def main() -> None:
+    import sys
+
+    if len(sys.argv) > 1 and sys.argv[1] == "watch":
+        from .watch import main as watch_main
+
+        watch_main(sys.argv[2:])
+        return
     mcp.run()
 
 
