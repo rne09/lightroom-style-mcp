@@ -72,6 +72,24 @@ HUE_DEPENDS = {
     "ColorGradeGlobalHue": "ColorGradeGlobalSat",
 }
 
+# Deslizadores que toca "Ajustes automáticos" y nombre del paso de historial que edita cada uno.
+AUTO_PARAMS = ["Exposure2012", "Contrast2012", "Highlights2012", "Shadows2012", "Whites2012", "Blacks2012",
+               "Vibrance", "Saturation", "Texture", "Clarity2012", "Dehaze"]
+_STEP_PARAM = {
+    "Exposición": "Exposure2012", "Exposure": "Exposure2012",
+    "Contraste": "Contrast2012", "Contrast": "Contrast2012",
+    "Iluminaciones": "Highlights2012", "Highlights": "Highlights2012",
+    "Sombras": "Shadows2012", "Shadows": "Shadows2012",
+    "Blancos": "Whites2012", "Whites": "Whites2012",
+    "Negros": "Blacks2012", "Blacks": "Blacks2012",
+    "Intensidad": "Vibrance", "Vibrance": "Vibrance",
+    "Saturación": "Saturation", "Saturation": "Saturation",
+    "Textura": "Texture", "Texture": "Texture",
+    "Claridad": "Clarity2012", "Clarity": "Clarity2012",
+    "Neblina": "Dehaze", "Dehaze": "Dehaze",
+}
+_AUTO_STEP = re.compile(r"ajustes autom|auto ?tone|auto settings|automático", re.I)
+
 # Parámetros que dependen de cada foto: se aprenden como "cambio desde la importación".
 RELATIVE = {"Exposure2012"}
 
@@ -219,6 +237,36 @@ class PhotoEdit:
         self.steps = steps
         self.initial: dict = parse_settings(steps[0]["_raw"]) if steps else {}
         self.as_shot_temp = self._as_shot_temperature()
+        self.auto_values = self._auto_values()
+
+    def _auto_values(self) -> dict[str, float] | None:
+        """Valores que puso 'Ajustes automáticos' (Lightroom los guarda como -999999 y los
+        resuelve en el paso siguiente). Devuelve None si no se usó el automático."""
+        idx = next((i for i, st in enumerate(self.steps) if _AUTO_STEP.search(st["nombre"] or "")), None)
+        if idx is None:
+            return None
+        after = self.steps[idx + 1 :]
+        if not after:
+            src = self.final  # solo automático: lo final ES el automático
+            return {k: v for k in AUTO_PARAMS if (v := _num(src.get(k))) is not None}
+        nxt = parse_settings(after[0]["_raw"])
+        values = {k: v for k in AUTO_PARAMS if (v := _num(nxt.get(k))) is not None and v > -999000}
+        # el paso siguiente ya trae TU cambio en un deslizador: lo descontamos
+        edited = _STEP_PARAM.get(normalize_step(after[0]["nombre"]) or "")
+        rel = _num(str(after[0].get("cambio") or "").replace(",", ".").replace("+", ""))
+        if edited in values:
+            if rel is not None:
+                values[edited] -= rel
+            else:
+                values.pop(edited)
+        return values
+
+    def after_auto(self, key: str) -> float | None:
+        """Cuánto moviste un deslizador DESPUÉS del automático."""
+        if not self.auto_values or key not in self.auto_values:
+            return None
+        fin = self.value(key)
+        return None if fin is None else fin - self.auto_values[key]
 
     def _as_shot_temperature(self) -> float | None:
         if self.final.get("WhiteBalance") == "As Shot":
@@ -276,6 +324,17 @@ def _category_profile(edits: list[PhotoEdit]) -> dict:
             entry["cambio_desde_importacion"] = d
         ajustes[sdk] = entry
     prof["ajustes"] = ajustes
+
+    # ¿Partes del automático? Entonces lo importante es cuánto lo corriges.
+    con_auto = [e for e in edits if e.auto_values]
+    prof["usa_ajustes_automaticos_pct"] = round(100 * len(con_auto) / len(edits))
+    if con_auto:
+        retoques = {}
+        for key in AUTO_PARAMS:
+            st_ = stats((e.after_auto(key) for e in con_auto), 0, key)
+            if st_:
+                retoques[PARAMS[key][0]] = st_
+        prof["retoques_despues_del_automatico"] = retoques
 
     # Elecciones categóricas
     def count(fn) -> dict:
@@ -434,7 +493,7 @@ def suggest(profile: dict, category: str | None, photo_edit: PhotoEdit | None = 
             continue  # se trata aparte
         if sdk == "Exposure":
             d = entry.get("cambio_desde_importacion", {}).get("mediana", 0)
-            current = photo_edit.value("Exposure2012") if photo_edit else 0
+            current = (_num(photo_edit.initial.get("Exposure2012")) or 0) if photo_edit else 0
             iso_rule = None
             if photo_edit:
                 b = _bin(_num(photo_edit.photo.iso), ISO_BINS)
@@ -467,9 +526,33 @@ def suggest(profile: dict, category: str | None, photo_edit: PhotoEdit | None = 
             settings["Temperature"] = temp["final"]["mediana"]
             razones["Temperature"] = f"temperatura final típica {temp['final']['mediana']}K"
 
+    modo_auto = (prof.get("usa_ajustes_automaticos_pct") or 0) >= 50
+    retoques_auto = {}
+    if modo_auto:
+        for sdk, st_ in (prof.get("retoques_despues_del_automatico") or {}).items():
+            retoques_auto[sdk] = st_["mediana"]
+        # lo que decide el automático no se fija; lo demás (balance, HSL, color...) sí
+        auto_sdk = {PARAMS[k][0] for k in AUTO_PARAMS}
+        settings = {k: v for k, v in settings.items() if k not in auto_sdk}
+        razones = {k: v for k, v in razones.items() if k not in auto_sdk}
+        if photo_edit and photo_edit.auto_values:
+            settings.update({
+                PARAMS[k][0]: _r(photo_edit.auto_values[k] + retoques_auto.get(PARAMS[k][0], 0), k)
+                for k in photo_edit.auto_values
+            })
+            razones["automatico"] = "valores del automático de esta foto + tu retoque típico"
     return {
         "categoria_usada": used,
         "fotos_de_referencia": prof.get("fotos"),
+        "modo": "automatico_mas_retoques" if modo_auto else "ajustes_fijos",
+        "pasos": (
+            ["1. auto_tone (Ajustes automáticos) en la foto",
+             "2. get_develop_settings para leer lo que puso el automático",
+             "3. sumar 'retoques_despues_del_automatico' a esos valores",
+             "4. apply_develop_settings con 'ajustes' + el resultado del paso 3"]
+            if modo_auto else ["apply_develop_settings con 'ajustes'"]
+        ),
+        "retoques_despues_del_automatico": retoques_auto,
         "ajustes": settings,
         "por_que": razones,
         "mascaras_habituales": {k: v for k, v in list((prof.get("mascaras") or {}).items())[:4] if v["fotos_pct"] >= 20},
