@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+.DS_Store
+# Nunca subir catálogos, perfiles ni fotos
+*.lrcat*
+*.lrdata/
+perfil_estilo.json
+config.json
+*.ARW
+*.CR2
+*.CR3
+*.NEF
+*.DNG
