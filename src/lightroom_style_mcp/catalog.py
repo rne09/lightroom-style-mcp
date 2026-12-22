@@ -27,6 +27,11 @@ DEFAULT_SEARCH = [
     "~/Documents/**/*.lrcat",
 ]
 
+# hasDevelopAdjustmentsEx: 1 = editada, 0 = sin editar, -1 = Lightroom aún no lo ha calculado
+# (recién importadas). En ese caso cuenta como editada solo si hay pasos tras la importación.
+EDITED_SQL = """(d.hasDevelopAdjustmentsEx > 0 OR (d.hasDevelopAdjustmentsEx < 0 AND
+    (SELECT count(*) FROM Adobe_libraryImageDevelopHistoryStep h WHERE h.image = d.image) > 1))"""
+
 
 def find_catalogs() -> list[str]:
     found: list[str] = []
@@ -158,7 +163,7 @@ class Catalog:
         with self.connect() as con:
             total = con.execute("SELECT count(*) FROM Adobe_images").fetchone()[0]
             edited = con.execute(
-                "SELECT count(*) FROM Adobe_imageDevelopSettings WHERE hasDevelopAdjustmentsEx > 0"
+                f"SELECT count(*) FROM Adobe_imageDevelopSettings d WHERE {EDITED_SQL}"
             ).fetchone()[0]
             steps = con.execute("SELECT count(*) FROM Adobe_libraryImageDevelopHistoryStep").fetchone()[0]
             formats = dict(
@@ -177,12 +182,12 @@ class Catalog:
         """Colecciones y conjuntos de colecciones (los 'sets'), con su ruta completa."""
         with self.connect() as con:
             rows = con.execute(
-                """
+                f"""
                 SELECT c.id_local, c.name, c.creationId, c.parent,
                        (SELECT count(*) FROM AgLibraryCollectionImage ci WHERE ci.collection = c.id_local) AS n,
                        (SELECT count(*) FROM AgLibraryCollectionImage ci
                           JOIN Adobe_imageDevelopSettings d ON d.image = ci.image
-                         WHERE ci.collection = c.id_local AND d.hasDevelopAdjustmentsEx > 0) AS edited
+                         WHERE ci.collection = c.id_local AND {EDITED_SQL}) AS edited
                   FROM AgLibraryCollection c
                 """
             ).fetchall()
@@ -226,7 +231,7 @@ class Catalog:
     ) -> list[Photo]:
         where, params = [], []
         if edited_only:
-            where.append("d.hasDevelopAdjustmentsEx > 0")
+            where.append(EDITED_SQL)
         if local_ids:
             where.append(f"i.id_local IN ({','.join('?' * len(local_ids))})")
             params.extend(local_ids)
@@ -239,7 +244,7 @@ class Catalog:
         sql = f"""
             SELECT i.id_local, i.id_global, i.orientation, i.fileFormat, i.captureTime, i.rating, i.pick, i.colorLabels,
                    lf.idx_filename AS file_name, fo.pathFromRoot AS folder, rf.absolutePath AS root,
-                   d.text AS settings, d.hasDevelopAdjustmentsEx AS has_edits,
+                   d.text AS settings, {EDITED_SQL} AS has_edits,
                    cam.value AS camera, lens.value AS lens, e.isoSpeedRating AS iso, e.aperture AS aperture,
                    e.shutterSpeed AS shutter, e.focalLength AS focal, e.flashFired AS flash
               FROM Adobe_images i
