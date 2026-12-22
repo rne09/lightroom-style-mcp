@@ -68,6 +68,14 @@ Háblale a la IA con normalidad:
 5. *"Mira la foto 1234 antes y después"* → `view_photo(1234, "ambas")`
 6. *"Edita esta foto como yo"* → `suggest_edit(local_id)` y, si tienes el MCP de control de Lightroom, se aplica con `apply_develop_settings`
 
+### Aprender mientras editas
+
+```bash
+uvx --from git+https://github.com/rne09/lightroom-style-mcp lightroom-style-mcp watch
+```
+
+Vuelve a aprender cada vez que Lightroom guarda cambios en el catálogo.
+
 ### Herramientas
 
 | Herramienta | Qué hace |
@@ -109,6 +117,7 @@ Categorías incluidas: `xv_anos`, `boda`, `baby_shower`, `bebe`, `maternidad`, `
 ## Privacidad
 
 - Tu perfil, tus asignaciones y la ruta del catálogo se guardan en `~/.lightroom-style-mcp/`, **fuera** de este repositorio.
+- Los ajustes de cada foto editada se recuerdan en `memoria.db` (sin imágenes), así que puedes vaciar, renombrar o cambiar de catálogo sin perder lo aprendido. Para empezar de cero, borra `memoria.db` y `perfil_base.json`.
 - No se sube nada a internet. Las imágenes solo se envían al modelo de IA cuando tú usas `view_photo`.
 
 ## Combinar con un MCP que controle Lightroom

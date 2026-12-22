@@ -112,8 +112,9 @@ class Catalog:
         self.path = path or resolve_catalog_path()
         if not os.path.exists(self.path):
             raise FileNotFoundError(f"No existe el catálogo: {self.path}")
-        self._tmpdir = Path(tempfile.gettempdir()) / "lightroom-style-mcp"
-        self._tmpdir.mkdir(parents=True, exist_ok=True)
+        # Carpeta propia por proceso: el servidor y el modo vigilar pueden correr a la vez.
+        self._tmp = tempfile.TemporaryDirectory(prefix="lightroom-style-mcp-")
+        self._tmpdir = Path(self._tmp.name)
         self._copy: Path | None = None
         self._stamp: tuple | None = None
 

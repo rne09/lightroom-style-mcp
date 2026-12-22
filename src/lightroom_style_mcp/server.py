@@ -11,8 +11,9 @@ from mcp.server.mcpserver import Image, MCPServer
 from . import previews
 from .catalog import Catalog, find_catalogs
 from .categories import UNCLASSIFIED, Classifier, known_categories
-from .config import PROFILE_FILE, load_config, load_profile, save_config, save_profile
-from .style import build_profile, compare, default_category, describe_settings, make_photo_edit, suggest
+from .config import PROFILE_FILE, load_config, load_profile, save_config
+from .memory import learn
+from .style import compare, default_category, describe_settings, make_photo_edit, suggest
 
 mcp = MCPServer(
     "lightroom-style",
@@ -31,7 +32,7 @@ _catalog: Catalog | None = None
 
 def cat() -> Catalog:
     global _catalog
-    if _catalog is None:
+    if _catalog is None or not os.path.exists(_catalog.path):  # p. ej. catálogo renombrado
         _catalog = Catalog()
     return _catalog
 
@@ -166,10 +167,10 @@ def learn_style(min_photos: int = 3) -> str:
     """Analiza TODAS las fotos editadas del catálogo y guarda tu perfil de estilo por tipo de sesión:
     balance de blancos según la luz, exposición, contraste, altas luces/sombras, HSL, gradación de color,
     máscaras que usas y en qué orden trabajas. Ejecútalo de nuevo cuando edites más fotos."""
-    prof = build_profile(cat(), min_photos=min_photos)
-    save_profile(prof)
+    prof = learn(cat(), min_photos=min_photos)
     resumen = {
         "fotos_analizadas": prof["fotos_analizadas"],
+        "fotos_en_perfil_base": prof.get("fotos_en_perfil_base", 0),
         "categorias_aprendidas": {k: v["fotos"] for k, v in prof["categorias"].items()},
         "categorias_con_pocas_fotos": prof["categorias_con_pocas_fotos"],
         "guardado_en": str(PROFILE_FILE),

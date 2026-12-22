@@ -428,17 +428,7 @@ def _category_profile(edits: list[PhotoEdit]) -> dict:
     return prof
 
 
-def build_profile(catalog: Catalog, min_photos: int = 3) -> dict:
-    classifier = Classifier()
-    photos = catalog.photos(edited_only=True)
-    histories = catalog.history_all([p.local_id for p in photos])
-    edits: list[PhotoEdit] = []
-    for p in photos:
-        if not p.settings:
-            continue
-        cats, source = classifier.classify_photo(p)
-        edits.append(PhotoEdit(p, histories.get(p.local_id, []), cats, source))
-
+def build_profile_from_edits(edits: list[PhotoEdit], catalog_path: str, min_photos: int = 3) -> dict:
     by_cat: dict[str, list[PhotoEdit]] = defaultdict(list)
     for e in edits:
         for c in e.categories:
@@ -447,7 +437,7 @@ def build_profile(catalog: Catalog, min_photos: int = 3) -> dict:
     profile = {
         "version": 1,
         "creado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "catalogo": catalog.path,
+        "catalogo": catalog_path,
         "fotos_analizadas": len(edits),
         "general": _category_profile(edits) if edits else {},
         "categorias": {},
