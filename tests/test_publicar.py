@@ -53,6 +53,9 @@ def test_checks_files_and_unpushed_commits(tmp_path):
     git("add", "."), git("commit", "-m", "uno"), git("push", "-u", "origin", "HEAD")
     assert publicar.revisar_repo(repo, {"zutana"}) == []
     # borrarlo después no basta: seguiría en el historial
+    (repo / "a.md").write_text("@mcp.tool()")
+    git("commit", "-am", "un decorador no es un correo")
+    assert publicar.revisar_repo(repo, {"zutana"}) == []
     (repo / "a.md").write_text("hola Zutana")
     git("commit", "-am", "dos")
     (repo / "a.md").write_text("hola")

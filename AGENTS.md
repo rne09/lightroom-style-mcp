@@ -47,15 +47,17 @@ El dueño pidió que todo lo aprendido quede aquí y se suba a GitHub. Hazlo as�
 
 1. Añade a `aprendizaje/NOTAS.md` lo que descubriste, con fecha y en cuántas fotos se basa. Corrige lo que resultó falso en lugar de acumular contradicciones.
 2. Si él te explicó una regla con sus palabras, guárdala con la herramienta `save_rule`.
-3. Ejecuta las pruebas y prepara la subida:
+3. Ejecuta las pruebas, prepara la subida y haz commit:
 
    ```bash
    uv run pytest -q
    uv run lightroom-style-mcp publicar
    ```
 
+   Vuelve a ejecutar `publicar` después del commit y encadénalo con la subida, para que no suba si falla: `uv run lightroom-style-mcp publicar && git push`.
+
    `publicar` actualiza `aprendizaje/ESTILO.md` y revisa que no haya datos privados. **Si dice «NO SUBIR», arréglalo antes de seguir.** Solo reconoce lo que está en su catálogo; lee tú también los cambios.
-4. Haz commit y `git push` a `main`. Nunca uses `--force`.
+4. Sube a `main`. Nunca uses `--force`.
 
 ## Cómo está hecho
 

@@ -20,7 +20,7 @@ from .categories import Classifier, normalize
 from .style import PARAMS, _category_profile
 
 MIN_FOTOS = 3
-_CORREO = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+_CORREO = re.compile(r"\w[\w.+-]*@[\w-]+\.[\w.]+")
 _CORREO_PUBLICO = re.compile(r"noreply|example\.|ejemplo\.")
 _RUTA = re.compile(r"(?:/Users/|/home/|C:\\Users\\)\w+")
 _FOTO = re.compile(r"\b(?:DSC|IMG|HDR|_MG)_?\d{4,}", re.I)
