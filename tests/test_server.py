@@ -16,7 +16,8 @@ def suggest(monkeypatch, image):
     monkeypatch.setattr(server, "cat", lambda: None)
     monkeypatch.setattr(server, "load_config", lambda: {"reglas": [
         {"regla": "general", "categoria": None}, {"regla": "de navidad", "categoria": "navidad"},
-        {"regla": "de boda", "categoria": "boda"}]})
+        {"regla": "de boda", "categoria": "boda"},
+        {"regla": "escena oscura", "categoria": "navidad", "deducida": True}]})
     monkeypatch.setattr(server, "make_photo_edit", lambda c, i: PhotoEdit(p, [], ["navidad"], "conjunto"))
     monkeypatch.setattr(server.previews, "embedded_jpeg", lambda path: image)
     return server.suggest_edit(1)
@@ -28,6 +29,8 @@ def test_suggest_edit_shows_the_photo(monkeypatch):
     assert data["ajustes"] == {"Shadows2012": 40}
     assert data["como_aplicar"] == server.MIRAR_ANTES
     assert data["reglas_del_fotografo"] == ["general", "de navidad"]
+    assert data["guia_deducida"] == ["escena oscura"]
+    assert json.loads(server.get_style("navidad", full=True))["guia_deducida"] == ["escena oscura"]
     assert isinstance(photo, server.Image)
 
 
@@ -42,4 +45,6 @@ def test_save_rule_once(monkeypatch):
     monkeypatch.setattr(server, "save_config", cfg.update)
     server.save_rule("cuidar el cabello")
     server.save_rule("cuidar el cabello ")
-    assert cfg["reglas"] == [{"regla": "cuidar el cabello", "categoria": None}]
+    server.save_rule("noche: abrir sombras", "navidad", deduced=True)
+    assert cfg["reglas"] == [{"regla": "cuidar el cabello", "categoria": None},
+                             {"regla": "noche: abrir sombras", "categoria": "navidad", "deducida": True}]

@@ -23,8 +23,12 @@ def test_summary_has_style_but_no_clients():
         "colecciones_por_categoria": {"navidad": {"Zutana & Mengano": 3}},
         "categorias": {"navidad": {**_category_profile(edits * 5), "origen": "perfil_base"}},
     }
-    texto = publicar.resumen(perfil, edits, [{"regla": "cuidar el cabello", "categoria": None}])
-    assert "cuidar el cabello" in texto
+    texto = publicar.resumen(perfil, edits, [
+        {"regla": "cuidar el cabello", "categoria": None},
+        {"regla": "abrir sombras", "categoria": "navidad", "deducida": True}])
+    dichas, deducidas = texto.split("## Guía deducida de sus ediciones")
+    assert "cuidar el cabello" in dichas and "abrir sombras" not in dichas
+    assert "abrir sombras (solo navidad)" in deducidas
     assert "sesión reciente (3 fotos)" in texto and "trabajos anteriores (15 fotos)" in texto
     assert "| Exposure | 2 |" in texto
     privados = publicar.nombres_privados([perfil], [e.photo for e in edits], {})

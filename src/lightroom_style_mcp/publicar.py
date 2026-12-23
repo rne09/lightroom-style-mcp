@@ -61,15 +61,19 @@ def _seccion(titulo: str, prof: dict) -> list[str]:
 
 
 def resumen(perfil: dict, ediciones: list, reglas: list[dict]) -> str:
-    """Texto público: solo estadísticas por tipo de sesión y reglas dichas por el fotógrafo."""
+    """Texto público: solo estadísticas por tipo de sesión y reglas."""
     out = [
         "# Estilo aprendido", "",
         "Archivo generado con `uv run lightroom-style-mcp publicar`; no lo edites a mano. "
         "Los valores son una referencia: antes de editar hay que mirar la foto.", "",
     ]
-    if reglas:
-        out += ["## Reglas dichas por el fotógrafo", ""]
-        out += [f"- {r['regla']}" + (f" (solo {r['categoria']})" if r.get("categoria") else "") for r in reglas] + [""]
+    for titulo, grupo in (
+        ("## Reglas dichas por el fotógrafo", [r for r in reglas if not r.get("deducida")]),
+        ("## Guía deducida de sus ediciones", [r for r in reglas if r.get("deducida")]),
+    ):
+        if grupo:
+            out += [titulo, ""]
+            out += [f"- {r['regla']}" + (f" (solo {r['categoria']})" if r.get("categoria") else "") for r in grupo] + [""]
     out += ["## Por tipo de sesión", ""]
     for cat, prof in perfil["categorias"].items():
         previo = prof.get("origen") == "perfil_base"

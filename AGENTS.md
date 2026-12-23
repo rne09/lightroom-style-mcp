@@ -16,7 +16,8 @@ Tu trabajo tiene dos partes:
 - Mira la foto original antes de tocarla. Cuida mucho la luz en cámara: algunas fotos solo llevan uno o dos retoques cortos de luz, sombras o contraste, y otras un poco más. Si una foto ya está bien, no la toques.
 - Parte de cero y añade solo lo que falte. Compara con fotos de la misma escena que él ya editó.
 - Al subir las sombras, el cabello pierde contraste y se ve opaco. Él crea una máscara de cabello por cada persona y le devuelve ahí la sombra. Si no puedes crear esa máscara, no subas sombras o avísale de qué fotos la necesitan.
-- Respeta la luz buscada: retratos oscuros, noche negra, luces de colores.
+- Respeta la luz buscada (retratos íntimos, noche, luces de colores), pero sin dejar la foto demasiado oscura ni con negros puros. En navidad aclara bastante incluso las fotos de noche.
+- La escena cambia el estilo dentro de una misma sesión. Busca primero la escena en «Guía deducida» de `aprendizaje/ESTILO.md` y después ajusta mirando la foto.
 - Cada tipo de sesión se aprende y se prueba solo con sus propias fotos. No pruebes lo de navidad con una boda.
 
 ## Reglas que no se rompen
@@ -24,7 +25,7 @@ Tu trabajo tiene dos partes:
 - **El repositorio es público.** Nunca subas nombres de clientes o colecciones, fotos, nombres de archivos de fotos, rutas de su equipo, correos, catálogos ni la carpeta `~/.lightroom-style-mcp/`. Llama a las sesiones por su tipo: «una sesión navideña», no por el cliente.
 - **Nunca escribas en el `.lrcat`.** Es la base de datos de Lightroom y se puede dañar. Este proyecto la copia y lee la copia.
 - **No edites fotos sin que él diga cuáles.** Antes de editar, guarda una copia de sus ajustes. Si él cambió algo mientras tanto, no lo pises.
-- **Marca tus ediciones** con el paso de historial `Estilo aprendido (MCP)`. Sin esa marca, el programa aprendería de la IA como si fuera él. Cuando él retoca una de esas fotos, sí se aprende.
+- **Marca tus ediciones** con el paso de historial `Estilo aprendido (MCP)`. Sin esa marca, el programa aprendería de la IA como si fuera él. Cuando él retoca una de esas fotos, sí se aprende. Copiar y pegar ajustes en la ventana de Lightroom **no** deja la marca: usa `apply_develop_settings` con `history_name`.
 - Di la verdad sobre los resultados: con pocas fotos hay pistas, no reglas.
 
 ## Qué puedes hacer según dónde estés
@@ -46,7 +47,7 @@ Puede haber otra IA trabajando en la misma carpeta. Mira `git status` y no desha
 El dueño pidió que todo lo aprendido quede aquí y se suba a GitHub. Hazlo así:
 
 1. Añade a `aprendizaje/NOTAS.md` lo que descubriste, con fecha y en cuántas fotos se basa. Corrige lo que resultó falso en lugar de acumular contradicciones.
-2. Si él te explicó una regla con sus palabras, guárdala con la herramienta `save_rule`.
+2. Si él te explicó una regla con sus palabras, guárdala con la herramienta `save_rule`. Lo que deduzcas tú va con `deduced=True`.
 3. Ejecuta las pruebas, prepara la subida y haz commit:
 
    ```bash

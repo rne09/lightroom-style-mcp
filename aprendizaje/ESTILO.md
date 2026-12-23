@@ -6,6 +6,20 @@ Archivo generado con `uv run lightroom-style-mcp publicar`; no lo edites a mano.
 
 - Al subir las sombras, el cabello pierde contraste y se ve opaco. Cuando subas sombras, crea una máscara de cabello para cada persona que aparece en la foto y recupérale ahí la sombra (bajar sombras del cabello o subirle el contraste), lo justo para que vuelva a su tono oscuro.
 - Mira la foto para entender qué necesita. Cuido mucho la luz en cámara: algunas fotos solo llevan uno o dos retoques cortos de luz, sombras o contraste, y otras un poco más.
+- No me gustan las fotos demasiado oscuras ni los negros tan puros. Revisa el histograma y adapta los ajustes a cada foto. (solo navidad)
+- Cuida el encuadre: no cortes los pies al recortar. (solo navidad)
+- No uses un valor fijo para todas. En una foto oscura, no bajes tanto las iluminaciones que se pierda la intención de la foto. (solo navidad)
+
+## Guía deducida de sus ediciones
+
+- Acabado: negros siempre levantados (lo más oscuro queda entre 6 y 24 de 255, nunca en 0) y blancos sin quemar (como mucho 249). Casi siempre sube la exposición y la compensa bajando las iluminaciones. Balance de blancos casi como vino de la cámara (4750–5070 K). (solo navidad)
+- Exposición según la luz que traía: con buena luz, de 0 a +0.50; a media luz, de +0.50 a +0.90; interior oscuro o noche, de +0.80 a +1.85. Si dudas en una foto oscura, sube más: en las que corrigió a la IA, casi siempre añadió unos +0.45. (solo navidad)
+- Junto al árbol con pared oscura (9 fotos): exposición de 0 a +0.50 (+0.90 en la más oscura), sombras de +47 a +69, iluminaciones de −62 a −100, blancos cerca de −37, negros +35, contraste 12, intensidad +35. (solo navidad)
+- Pared blanca (7 fotos): exposición de +0.50 a +0.80, iluminaciones de −60 a −100, sombras de +25 a +66, blancos casi en 0, contraste de 7 a 16. Claridad +24 en las 4 que hizo sin partir de una IA. (solo navidad)
+- Piano (6 fotos): exposición de +0.50 a +0.90 (+1.45 en la que traía las caras en sombra), iluminaciones de −60 a −100, sombras +25, negros +20 y casi siempre blancos de +25 a +40, con ropa blanca. (solo navidad)
+- Retrato en sofá (2 fotos, solo una pista): exposición de +0.30 a +0.60, iluminaciones −40, sombras de +15 a +25, blancos de +10 a +32, matiz algo menos rosado (35 en vez de 43). (solo navidad)
+- Interior oscuro (7 fotos): exposición de +0.80 a +1.70 (típica +1.29), sombras cerca de +25, negros +35, iluminaciones de −38 a −95 y blancos según la ropa. En 3 de 7 oscureció el cabello con una máscara (sombras de −9 a −19). (solo navidad)
+- Jardín de noche (4 fotos): exposición de +1.20 a +1.85, sombras de +35 a +85, iluminaciones de −40 a −83, negros +20. Siempre con máscara de cabello: sombras −29 en una persona y, casi siempre, contraste +22 en la otra. Conserva las luces verdes. (solo navidad)
 
 ## Por tipo de sesión
 
@@ -33,48 +47,28 @@ Archivo generado con `uv run lightroom-style-mcp publicar`; no lo edites a mano.
 - Máscara «Fondo» en el 3 %: Clarity2012 -0.44, Texture -0.03 (escala de −1 a 1).
 - Orden habitual: Pegar ajustes → Ajustes automáticos → Equilibrio de blancos: A medida → Ángulo de recorte → Iluminaciones → Rectángulo de recorte → Convertir a blanco y negro → Sombras.
 
-### navidad: sesión reciente (13 fotos)
+### navidad: aprendido (35 fotos)
 
 | Ajuste | Típico | Rango habitual | Lo usa en |
 |---|---|---|---|
-| Temperature | 4934 | 4750 a 4950 | 100 % |
-| Tint | 42 | 42 a 43 | 100 % |
-| Exposure | 0.45 | 0 a 0.5 | 85 % |
-| Contrast | 12 | 7 a 13 | 92 % |
-| Highlights | -100 | -100 a -75 | 100 % |
-| Shadows | 59 | 50 a 66 | 100 % |
-| Whites | -37 | -37 a -7 | 100 % |
-| Blacks | 35 | 11 a 35 | 92 % |
-| Clarity | 0 | 0 a 24 | 31 % |
-| Vibrance | 31 | 31 a 35 | 100 % |
+| Temperature | 4950 | 4942 a 4950 | 100 % |
+| Tint | 43 | 42 a 43 | 100 % |
+| Exposure | 0.8 | 0.5 a 1.25 | 94 % |
+| Contrast | 8 | 5 a 15 | 97 % |
+| Highlights | -75 | -91 a -60 | 100 % |
+| Shadows | 35 | 25 a 58 | 100 % |
+| Whites | 10 | -27.5 a 17 | 100 % |
+| Blacks | 20 | 20 a 35 | 97 % |
+| Vibrance | 10 | 10 a 31 | 100 % |
 
-- Blanco y negro: 0 %. Recorte: 100 %.
-- Máscara «Cabello» en el 31 %: Contrast2012 +0.07, Highlights2012 -0.59, Shadows2012 -0.41 (escala de −1 a 1).
-- Máscara «Degradado lineal» en el 31 %: Exposure2012 +0.05 (escala de −1 a 1).
-- Máscara «Degradado radial» en el 15 %: Exposure2012 +0.04 (escala de −1 a 1).
-- Máscara «Fondo» en el 8 %: Whites2012 +0.18 (escala de −1 a 1).
-- Orden habitual: Pegar ajustes → Iluminaciones → Rectángulo de recorte → Exposición → Sombras → Ángulo de recorte → Contraste → Blancos.
-
-### navidad: trabajos anteriores (15 fotos)
-
-| Ajuste | Típico | Rango habitual | Lo usa en |
-|---|---|---|---|
-| Temperature | 4573 | 4573 a 4615 | 100 % |
-| Tint | 17 | 17 a 17 | 100 % |
-| Exposure | 0.85 | 0.72 a 1.52 | 100 % |
-| Contrast | 17 | 15 a 21 | 100 % |
-| Highlights | -100 | -100 a -100 | 100 % |
-| Shadows | 23 | 12.5 a 36 | 100 % |
-| Whites | -77 | -100 a -38 | 100 % |
-| Blacks | 13 | 13 a 37 | 100 % |
-| Vibrance | 15 | 15 a 33 | 100 % |
-| Saturation | -2 | -2 a -2 | 100 % |
-| SaturationAdjustmentOrange | 0 | -9 a 0 | 47 % |
-| LuminanceAdjustmentOrange | 0 | 0 a 4 | 47 % |
-
-- Blanco y negro: 0 %. Recorte: 27 %.
-- Máscara «Degradado radial» en el 7 %: Exposure2012 -0.03, Highlights2012 -1 (escala de −1 a 1).
-- Orden habitual: Pegar ajustes → Blancos → Rectángulo de recorte → Exposición → Sombras → Contraste → Negros → Temperatura.
+- Blanco y negro: 0 %. Recorte: 77 %.
+- Máscara «Cabello» en el 31 %: Contrast2012 +0.22, Highlights2012 -0.59, Shadows2012 -0.29 (escala de −1 a 1).
+- Máscara «Degradado radial» en el 14 %: Exposure2012 +0.05 (escala de −1 a 1).
+- Máscara «Degradado lineal» en el 14 %: Exposure2012 +0.05 (escala de −1 a 1).
+- Máscara «Fondo» en el 3 %: Whites2012 +0.18 (escala de −1 a 1).
+- Máscara «Degradado lineal + Persona» en el 3 %: Exposure2012 +0.05 (escala de −1 a 1).
+- Orden habitual: Pegar ajustes → Iluminaciones → Negros → Ángulo de recorte → Exposición → Rectángulo de recorte → Punto nuevo: Elim. genera. → Sombras.
+- Cuándo usa Exposure: a más % de zonas oscuras, más Exposure
 
 ### estudio: trabajos anteriores (7 fotos)
 

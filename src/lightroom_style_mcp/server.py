@@ -20,7 +20,7 @@ MIRAR_ANTES = (
     "Mira la foto antes de tocarla y decide qué le falta. El fotógrafo cuida la luz en cámara: muchas fotos "
     "solo necesitan uno o dos retoques cortos (luz, sombras o contraste) y otras un poco más. Parte de cero y "
     "aplica solo lo que la foto pida; los valores típicos son una referencia, no una receta para todas. "
-    "Cumple 'reglas_del_fotografo' si las hay. Compárala con las que ya editó de la misma escena y respeta la luz buscada (retratos oscuros, luces de color)."
+    "Cumple 'reglas_del_fotografo' si las hay y parte de 'guia_deducida' para esa escena. Compárala con las que ya editó de la misma escena y respeta la luz buscada (retratos oscuros, luces de color)."
 )
 
 mcp = MCPServer(
@@ -231,7 +231,7 @@ def get_style(category: str | None = None, full: bool = False) -> str:
                     "con_pocas_fotos": prof.get("categorias_con_pocas_fotos"),
                 }
             )
-        return _json(data if full else _compact(data))
+        return _json({**(data if full else _compact(data)), **_reglas(category)})
     general = prof["general"] if full else _compact(prof["general"])
     return _json(
         {
@@ -316,13 +316,23 @@ def analyze_photo(local_id: int) -> str:
     return _json(data)
 
 
+def _reglas(category: str | None) -> dict:
+    """Lo que dijo el fotógrafo (pesa más que los promedios) y lo que la IA dedujo de sus fotos."""
+    out: dict = {"reglas_del_fotografo": [], "guia_deducida": []}
+    for x in load_config().get("reglas", []):
+        if x.get("categoria") in (None, category):
+            out["guia_deducida" if x.get("deducida") else "reglas_del_fotografo"].append(x["regla"])
+    return out
+
+
 @mcp.tool()
-def save_rule(rule: str, category: str | None = None) -> str:
+def save_rule(rule: str, category: str | None = None, deduced: bool = False) -> str:
     """Guarda una regla que el fotógrafo explica con sus palabras (p. ej. 'si subo las sombras, recupero el
-    cabello con una máscara'). suggest_edit la muestra en cada foto. Sin category vale para todas las sesiones."""
+    cabello con una máscara'). suggest_edit la muestra en cada foto. Sin category vale para todas las sesiones.
+    deduced=True es para lo que deduce la IA mirando sus ediciones: se guarda aparte, no como palabras suyas."""
     cfg = load_config()
     reglas = cfg.setdefault("reglas", [])
-    nueva = {"regla": rule.strip(), "categoria": category}
+    nueva = {"regla": rule.strip(), "categoria": category, **({"deducida": True} if deduced else {})}
     if nueva["regla"] and nueva not in reglas:
         reglas.append(nueva)
         save_config(cfg)
@@ -362,10 +372,7 @@ def suggest_edit(local_id: int | None = None, category: str | None = None) -> li
     nombres = {sdk: key for key, (sdk, _, _) in PARAMS.items()}
     result["ajustes"] = {nombres.get(k, k): v for k, v in result["ajustes"].items()}
     result["como_aplicar"] = MIRAR_ANTES
-    # Reglas dichas por el fotógrafo: pesan más que los promedios
-    result["reglas_del_fotografo"] = [
-        x["regla"] for x in load_config().get("reglas", []) if x.get("categoria") in (None, category)
-    ]
+    result.update(_reglas(category))
     out: list = [_json(result)]
     if edit:
         img = previews.embedded_jpeg(edit.photo.path)
