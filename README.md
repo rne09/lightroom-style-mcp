@@ -92,8 +92,15 @@ Vuelve a aprender cada vez que Lightroom guarda cambios en el catálogo.
 | `get_photo_edit` | Ajustes, máscaras e historial de una foto |
 | `view_photo` | Ver la foto editada (vista previa de Lightroom) y/o el original del RAW |
 | `analyze_photo` | Brillo, contraste, histograma, recortes y dominante de color |
-| `suggest_edit` | Ajustes sugeridos con tu estilo, listos para aplicar |
+| `suggest_edit` | La foto original y tu referencia de estilo, para elegir solo los ajustes que esa foto necesita |
+| `save_rule` | Guardar una regla tuya explicada con palabras (ej. "si subo sombras, recupero el cabello con una máscara") |
 | `compare_to_style` | Qué deslizadores de una foto se salen de tu rango habitual |
+
+## Seguir mejorándolo con cualquier IA
+
+[AGENTS.md](AGENTS.md) explica a cualquier IA qué es el proyecto, cómo trabajar en él y qué reglas seguir. Lo aprendido hasta ahora está en [aprendizaje/](aprendizaje/). Para continuar, pídele: *«Lee AGENTS.md y sigue mejorando el proyecto»*.
+
+Antes de subir cambios, `uv run lightroom-style-mcp publicar` actualiza ese resumen y avisa si hay nombres de clientes u otros datos privados.
 
 ## Cómo reconoce el tipo de sesión
 
