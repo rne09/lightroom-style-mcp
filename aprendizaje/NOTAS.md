@@ -26,6 +26,16 @@ Exportó las 35, las miró, corrigió 17 y volvió a exportar. Lo que arregló e
 - Prueba: aprender de las 51 primeras y acertar las 59 siguientes en color. Se acercó en iluminaciones (92 %), temperatura (61 %), exposición (59 %), sombras (59 %) y contraste (53 %). Falló en blancos (15 %) y grano (0 %).
 - Después la IA editó 219 fotos a partir de ese estilo. En la fiesta las pieles salían demasiado claras y hubo que bajar la exposición alrededor de un 28 %. Un solo valor por sesión no sirve cuando cambia la luz.
 
+### Segunda vuelta de la IA en la boda: recorte, luz y color (2026-12-23, 219 fotos)
+
+Él pidió recortar «manteniendo la composición» y arreglar contraste, sombras y balance de blancos. **Todavía no ha revisado estas 219: lo de abajo es criterio de la IA, no una regla suya.** Cuando las retoque, compara y corrige esta lista.
+
+- **Recorte.** En sus 115 fotos conserva la proporción 3:2, suele dejar un 83 % del área y endereza poco. Se hizo igual, foto por foto. Al dibujar el recorte encima de cada foto, unos 30 de 219 estaban mal: cortaban un pie, un codo o media cara en el borde. Dibuja siempre el recorte antes de aplicarlo.
+- Endereza solo con una línea clara (altar, columna, mesa). Se hizo en 17 fotos. En la fiesta, la cámara inclinada suele ser a propósito.
+- **Un balance de blancos por luz, no por sesión.** Iglesia: 4700 / matiz 30. Recepción con flash: 4300 / 15. Baile de noche con luces azules: 4500–5000 / 17–30. En las fotos de la barra y las de pista con luces de color, el color del ambiente se dejó.
+- **La IA se pasó de luz en los grupos de noche con flash.** Al medir las caras después de editar daban 170–185 (escala de 0 a 255); en las fotos de él, 8 de cada 10 están entre 94 y 157. Se bajó la exposición en 54 fotos. En los 27 grupos de noche la primera corrección (unos −0.5) se pasó al otro lado: caras bien, pero fondo y negros demasiado cerrados. Quedó bien con unos −0.3, sombras de +40 a +30 (el cabello perdía contraste) y negros de +22 a +32: caras en 157 de mediana. En estas fotos, 0.1 de exposición mueve la cara unos 5 o 6 puntos.
+- **Mide la cara principal, no la media de todas.** Casi todas las fotos marcadas como «oscuras» estaban bien: era gente del fondo, de espaldas o una penumbra buscada. Y al revés: a veces solo un invitado pegado al flash estaba muy claro y el resto de la foto no.
+
 ## Qué corrige él cuando edita una IA (2026-12-23, 22 fotos navideñas)
 
 La base era casi la misma para todas: exposición +0.80, iluminaciones −60, sombras +25, blancos +10, negros +20, contraste +5. Las horas del historial separan la base (antes de las 7:05) del repaso (después). Él confirmó que el repaso fue suyo. La tabla compara la base con ese repaso, antes de la última revisión.

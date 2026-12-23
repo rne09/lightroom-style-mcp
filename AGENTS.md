@@ -85,6 +85,10 @@ Este MCP solo lee. Para escribir se usa otro, [lightroom-classic-mcp](https://gi
 
 - Llama a `apply_develop_settings` con `local_ids`, `settings` y `history_name="Estilo aprendido (MCP)"`.
 - Usa los nombres del catálogo (`Exposure2012`, `Highlights2012`…). Con `Exposure` a secas, Lightroom no hace nada y no avisa. Vuelve a leer los ajustes para comprobarlo.
+- El recorte también se puede escribir: `CropLeft`, `CropTop`, `CropRight` y `CropBottom` van de 0 a 1 y `CropAngle` son grados. En las verticales se refieren a la foto tumbada, como sale del sensor: hay que girar las coordenadas. Con ángulo, son dos esquinas opuestas del recorte ya girado. Comprobado en 219 fotos.
+- Para muchas fotos usa `batch_apply_develop_operations`, con unas 50 por llamada. Después de cada tanda, vuelve a leer el catálogo.
+- `export_photos` puede dar error de conexión y seguir exportando por detrás. Mira la carpeta antes de repetirlo.
+- Lightroom acepta un solo programa conectado a la vez.
 - Si no conecta y Lightroom está abierto, puede ser que su cliente rechace conexiones de más de una hora (`max_port_file_age_s`). Prueba primero `Lightroom MCP: Restart Bridge` en el menú de extras de módulos.
 - Su código permite seleccionar a la persona entera, pero no solo el cabello. No se han probado las máscaras.
 

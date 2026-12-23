@@ -33,7 +33,7 @@ Archivo generado con `uv run lightroom-style-mcp publicar`; no lo edites a mano.
 | Exposure | 0.76 | 0.4 a 0.95 | 100 % |
 | Contrast | 25 | 6 a 41 | 98 % |
 | Highlights | -100 | -100 a -100 | 100 % |
-| Shadows | 38 | 25 a 51.5 | 98 % |
+| Shadows | 38 | 23.5 a 51.5 | 98 % |
 | Whites | -51 | -100 a -3.5 | 98 % |
 | Blacks | 0 | 0 a 9 | 54 % |
 | Vibrance | 0 | 0 a 15 | 43 % |
@@ -46,7 +46,7 @@ Archivo generado con `uv run lightroom-style-mcp publicar`; no lo edites a mano.
 - Máscara «Degradado radial (invertida)» en el 9 %: Exposure2012 -0.12, Highlights2012 -1, Whites2012 -0.42 (escala de −1 a 1).
 - Máscara «Degradado radial» en el 4 %: Exposure2012 +0.05, Highlights2012 -0.97 (escala de −1 a 1).
 - Máscara «Fondo» en el 3 %: Clarity2012 -0.44, Texture -0.03 (escala de −1 a 1).
-- Orden habitual: Pegar ajustes → Ajustes automáticos → Equilibrio de blancos: A medida → Ángulo de recorte → Iluminaciones → Rectángulo de recorte → Convertir a blanco y negro → Sombras.
+- Orden habitual: Pegar ajustes → Ajustes automáticos → Equilibrio de blancos: A medida → Ángulo de recorte → Iluminaciones → Rectángulo de recorte → Convertir a blanco y negro → Exposición.
 
 ### navidad: aprendido (35 fotos)
 
