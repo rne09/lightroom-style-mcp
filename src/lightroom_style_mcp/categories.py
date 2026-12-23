@@ -28,7 +28,7 @@ DEFAULT_RULES: dict[str, list[str]] = {
     "religioso": [r"bautizos?", r"primera comunion", r"comunion", r"confirmacion"],
     "grado": [r"grados?", r"graduacion", r"graduation", r"promocion"],
     "cumpleanos": [r"cumple\w*", r"birthday"],
-    "navidad": [r"navidad\w*", r"christmas", r"navidena"],
+    "navidad": [r"navidad\w*", r"naviden\w*", r"christmas"],
     "estudio": [r"estudio", r"studio"],
     "gastronomia": [r"gastronom\w*", r"food", r"comida", r"restaurante?s?", r"platos?", r"menu", r"bebidas?", r"cocteles?"],
     "producto": [r"productos?", r"product", r"catalogo"],

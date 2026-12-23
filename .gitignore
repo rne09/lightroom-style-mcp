@@ -16,3 +16,12 @@ config.json
 *.CR3
 *.NEF
 *.DNG
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+*.xmp
+memoria.db
+perfil_*.json
+copias/

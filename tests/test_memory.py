@@ -44,3 +44,27 @@ def test_previous_profile_becomes_base(monkeypatch, tmp_path):
     prof = memory.learn(FakeCatalog("nuevo", [photo(i) for i in range(5)]))
     assert prof["categorias"]["xv_anos"]["origen"] == "perfil_base"
     assert prof["categorias"]["boda"]["fotos"] == 5 and "origen" not in prof["categorias"]["boda"]
+
+
+def test_ai_edits_are_not_learned_until_you_retouch(monkeypatch, tmp_path):
+    setup_home(monkeypatch, tmp_path)
+    raw = "s = { Exposure2012 = 0 }"
+    step = lambda n: {"nombre": n, "valor": "1", "cambio": "1", "_raw": raw}
+    catalog = FakeCatalog("a", [photo(i) for i in range(5)])
+    hist = {i: [step("Importar"), step("Exposición")] for i in range(3)}
+    hist[3] = [step("Importar"), step(memory.PASO_IA), step("Exportar - Disco duro")]
+    hist[4] = [step("Importar"), step(memory.PASO_IA), step("Sombras")]
+    catalog.history_all = lambda ids: {i: hist[i] for i in ids}
+    memory.learn(catalog)
+    assert {e.photo.global_id for e in memory.recall()} == {"g0", "g1", "g2", "g4"}
+
+
+def test_when_rules_only_for_chosen_categories(monkeypatch, tmp_path):
+    setup_home(monkeypatch, tmp_path)
+    config._write(tmp_path / "config.json", {"cuando_categorias": ["navidad"]})
+    measured = []
+    monkeypatch.setattr(memory.cuando, "medir", lambda p: measured.append(p.global_id))
+    prof = memory.learn(FakeCatalog("a", [photo(i) for i in range(4)]
+                                    + [photo(i, collection="Sesiones Navideñas") for i in range(4, 8)]))
+    assert set(measured) == {"g4", "g5", "g6", "g7"}
+    assert "cuando" in prof["categorias"]["navidad"] and "cuando" not in prof["categorias"]["boda"]

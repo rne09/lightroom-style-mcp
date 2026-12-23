@@ -8,16 +8,32 @@ No guarda imágenes.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import fields
 
-from . import config
+from . import config, cuando
 from .catalog import Catalog, Photo
 from .categories import Classifier
 from .style import PhotoEdit, build_profile_from_edits
 
 _FIELDS = [f.name for f in fields(Photo) if f.name != "settings_raw"]
+
+
+# Nombre del paso de historial que dejan las ediciones hechas por la IA.
+PASO_IA = "Estilo aprendido (MCP)"
+_NO_EDICION = re.compile(r"^(import|publi|export)", re.I)
+
+
+def _solo_ia(steps: list[dict]) -> bool:
+    """True si lo último que se hizo en la foto fue la edición de la IA.
+
+    Esas fotos no se aprenden (el estilo se copiaría a sí mismo). Si después la retocas tú, sí cuenta.
+    """
+    names = [s["nombre"] or "" for s in steps if not _NO_EDICION.match(s["nombre"] or "")]
+    return bool(names) and names[-1].startswith(PASO_IA)
 
 
 def _connect() -> sqlite3.Connection:
@@ -28,6 +44,7 @@ def _connect() -> sqlite3.Connection:
         "CREATE TABLE IF NOT EXISTS pasos (global_id TEXT, orden INTEGER, nombre, valor, cambio, ajustes, "
         "PRIMARY KEY (global_id, orden))"
     )
+    con.execute("CREATE TABLE IF NOT EXISTS luz (global_id TEXT PRIMARY KEY, medidas TEXT)")
     return con
 
 
@@ -46,11 +63,12 @@ def remember(catalog: Catalog) -> None:
     photos = catalog.photos()
     edited = [p for p in photos if p.has_edits and p.settings]
     histories = catalog.history_all([p.local_id for p in edited])
+    edited = [p for p in edited if not _solo_ia(histories.get(p.local_id, []))]
     keep = {p.global_id for p in edited}
     with closing(_connect()) as con, con:
         for p in photos:
             con.execute("DELETE FROM pasos WHERE global_id = ?", (p.global_id,))
-            if p.global_id not in keep:  # sigue en el catálogo pero restableciste su edición
+            if p.global_id not in keep:  # sigue en el catálogo pero restableciste su edición o solo la editó la IA
                 con.execute("DELETE FROM fotos WHERE global_id = ?", (p.global_id,))
         for p in edited:
             data = json.dumps({k: getattr(p, k) for k in _FIELDS}, ensure_ascii=False)
@@ -81,11 +99,37 @@ def recall() -> list[PhotoEdit]:
     return edits
 
 
+def measure(edits: list[PhotoEdit]) -> dict[str, dict]:
+    """Mide los originales de las fotos editadas (una sola vez por foto) y devuelve todas las medidas."""
+    with closing(_connect()) as con:
+        done = {g: json.loads(m) for g, m in con.execute("SELECT global_id, medidas FROM luz")}
+    todo = [e.photo for e in edits if e.photo.global_id not in done]
+
+    def one(p: Photo):
+        try:
+            return p.global_id, cuando.medir(p)
+        except Exception:  # un archivo dañado no debe parar el aprendizaje
+            return p.global_id, None
+
+    with ThreadPoolExecutor(4) as ex:
+        new = {g: m for g, m in ex.map(one, todo) if m}
+    with closing(_connect()) as con, con:
+        con.executemany("INSERT OR REPLACE INTO luz VALUES (?, ?)", [(g, json.dumps(m)) for g, m in new.items()])
+    return {**done, **new}
+
+
 def learn(catalog: Catalog, min_photos: int = 3) -> dict:
     """Recuerda el catálogo actual y rehace el perfil con todo lo recordado."""
     _keep_previous_profile(catalog)
     remember(catalog)
-    profile = build_profile_from_edits(recall(), catalog.path, min_photos)
+    edits = recall()
+    profile = build_profile_from_edits(edits, catalog.path, min_photos)
+    # Opcional en config.json: "cuando_categorias": ["navidad"] limita qué tipos de sesión se miden.
+    solo = config.load_config().get("cuando_categorias")
+    grupos = {c: [e for e in edits if c in e.categories] for c in profile["categorias"] if not solo or c in solo}
+    luces = measure(list({e.photo.global_id: e for g in grupos.values() for e in g}.values()))
+    for cat, grupo in grupos.items():
+        profile["categorias"][cat]["cuando"] = cuando.aprender(grupo, luces)
     profile["fotos_en_memoria_por_categoria"] = {
         **{k: v["fotos"] for k, v in profile["categorias"].items()},
         **profile["categorias_con_pocas_fotos"],

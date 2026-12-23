@@ -33,6 +33,7 @@ def test_classifier():
     assert c.classify(["Lucas 2 meses"], [], [], "")[0] == ["bebe"]
     assert c.classify(["Cliente"], ["Bodas"], [], "")[0] == ["boda"]
     assert c.classify([], [], [], "/Trabajos/Quinceaños/RAW/IMG_1.ARW")[0] == ["xv_anos"]
+    assert c.classify(["Ana"], ["Sesiones Navideñas"], [], "/Trabajos/Sesion Familiar/1.ARW")[0] == ["navidad"]
     assert c.classify(["Ana"], [], [], "")[0] == ["sin_clasificar"]
 
 

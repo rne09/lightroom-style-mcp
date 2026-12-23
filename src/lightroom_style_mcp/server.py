@@ -8,12 +8,20 @@ from typing import Any
 
 from mcp.server.mcpserver import Image, MCPServer
 
-from . import previews
+from . import cuando, previews
 from .catalog import Catalog, find_catalogs
 from .categories import UNCLASSIFIED, Classifier, known_categories
 from .config import PROFILE_FILE, load_config, load_profile, save_config
 from .memory import learn
-from .style import compare, default_category, describe_settings, make_photo_edit, suggest
+from .style import PARAMS, compare, default_category, describe_settings, make_photo_edit, suggest
+
+# Regla de edición: el estilo aprendido orienta, pero manda lo que se ve en cada foto.
+MIRAR_ANTES = (
+    "Mira la foto antes de tocarla y decide qué le falta. El fotógrafo cuida la luz en cámara: muchas fotos "
+    "solo necesitan uno o dos retoques cortos (luz, sombras o contraste) y otras un poco más. Parte de cero y "
+    "aplica solo lo que la foto pida; los valores típicos son una referencia, no una receta para todas. "
+    "Cumple 'reglas_del_fotografo' si las hay. Compárala con las que ya editó de la misma escena y respeta la luz buscada (retratos oscuros, luces de color)."
+)
 
 mcp = MCPServer(
     "lightroom-style",
@@ -21,8 +29,9 @@ mcp = MCPServer(
         "Aprende el estilo de edición del fotógrafo leyendo su catálogo de Lightroom Classic "
         "(solo lectura) y sugiere ajustes con ese estilo. Flujo recomendado: catalog_info -> "
         "list_sessions (revisar categorías) -> learn_style -> get_style. Para editar una foto: "
-        "suggest_edit(local_id) y luego aplica 'ajustes' con apply_develop_settings del MCP "
-        "lightroom-classic, si está instalado. view_photo muestra la foto (editada u original) sin capturas. "
+        "suggest_edit(local_id), que devuelve la foto original y tu referencia de estilo; elige solo los "
+        "ajustes que necesite y aplícalos con apply_develop_settings del MCP lightroom-classic, si está "
+        "instalado. " + MIRAR_ANTES + " view_photo muestra la foto (editada u original) sin capturas. "
         "Los local_id son los mismos que usa el MCP lightroom-classic."
     ),
 )
@@ -308,19 +317,63 @@ def analyze_photo(local_id: int) -> str:
 
 
 @mcp.tool()
-def suggest_edit(local_id: int | None = None, category: str | None = None) -> str:
-    """Propone ajustes de revelado con TU estilo. Con local_id usa la luz original de esa foto
-    (temperatura de cámara, ISO) y detecta su categoría por su colección. El resultado 'ajustes'
-    está listo para apply_develop_settings del MCP lightroom-classic."""
+def save_rule(rule: str, category: str | None = None) -> str:
+    """Guarda una regla que el fotógrafo explica con sus palabras (p. ej. 'si subo las sombras, recupero el
+    cabello con una máscara'). suggest_edit la muestra en cada foto. Sin category vale para todas las sesiones."""
+    cfg = load_config()
+    reglas = cfg.setdefault("reglas", [])
+    nueva = {"regla": rule.strip(), "categoria": category}
+    if nueva["regla"] and nueva not in reglas:
+        reglas.append(nueva)
+        save_config(cfg)
+    return _json({"reglas": reglas})
+
+
+@mcp.tool()
+def suggest_edit(local_id: int | None = None, category: str | None = None) -> list:
+    """Referencia de revelado con TU estilo, junto a la foto original para que la mires antes de decidir.
+    'ajustes' son tus valores típicos: NO los apliques todos; elige solo los que la foto necesite y con la
+    fuerza que pida. Usa los nombres de apply_develop_settings del MCP lightroom-classic."""
     prof = _profile()
     edit = make_photo_edit(cat(), local_id) if local_id else None
     if edit and not category:
         category = default_category(edit)
     result = suggest(prof, category, edit)
     if edit:
+        reglas = (prof["categorias"].get(category) or {}).get("cuando") or {}
+        luz = cuando.medir(edit.photo) if reglas else None
+        if luz:
+            valores, usos = cuando.aplicar(reglas, luz)
+            if result["modo"] == "ajustes_fijos":
+                for sdk, v in valores.items():
+                    result["ajustes"][sdk] = round(v, 2) if sdk == "Exposure" else round(v)
+                    result["por_que"][sdk] = "según esta foto: " + reglas["valores"][sdk]["explicacion"]
+                for sdk, usar in usos.items():
+                    if not usar and sdk in result["ajustes"]:
+                        result["ajustes"][sdk] = next(d for n, d, _ in PARAMS.values() if n == sdk)
+                        result["por_que"][sdk] = "en fotos así no lo usas"
+            result["decisiones_para_esta_foto"] = {
+                n: {"usar": usar, "por_que": reglas["decisiones"][n]["explicacion"],
+                    "acierto_pct": reglas["decisiones"][n]["acierto_pct"]} for n, usar in usos.items()
+            }
         result["foto"] = {"local_id": local_id, "archivo": edit.photo.file_name, "categorias": edit.categories}
         result["temperatura_original_K"] = edit.as_shot_temp
-    return _json(result)
+    # Lightroom solo aplica los nombres del catálogo (Exposure2012, no Exposure)
+    nombres = {sdk: key for key, (sdk, _, _) in PARAMS.items()}
+    result["ajustes"] = {nombres.get(k, k): v for k, v in result["ajustes"].items()}
+    result["como_aplicar"] = MIRAR_ANTES
+    # Reglas dichas por el fotógrafo: pesan más que los promedios
+    result["reglas_del_fotografo"] = [
+        x["regla"] for x in load_config().get("reglas", []) if x.get("categoria") in (None, category)
+    ]
+    out: list = [_json(result)]
+    if edit:
+        img = previews.embedded_jpeg(edit.photo.path)
+        if img is not None:
+            out.append(Image(data=previews.to_jpeg_bytes(previews.orient(img, edit.photo.orientation), 1200), format="jpeg"))
+        else:
+            out.append("No puedo ver el original (¿disco desconectado?). No edites esta foto sin mirarla.")
+    return out
 
 
 @mcp.tool()
@@ -350,10 +403,9 @@ def editar_como_yo(local_id: str) -> str:
     """Edita una foto con mi estilo."""
     return (
         f"Edita la foto con local_id {local_id} con mi estilo:\n"
-        "1. view_photo(version='original') y analyze_photo para entender la foto.\n"
-        "2. suggest_edit(local_id) para obtener ajustes con mi estilo.\n"
-        "3. Ajusta con criterio según analyze_photo (si viene oscura, más exposición; si hay blancos "
-        "recortados, baja altas luces/blancos).\n"
+        "1. suggest_edit(local_id): mira la foto original y mi referencia de estilo. " + MIRAR_ANTES + "\n"
+        "2. Mira con view_photo(version='ambas') alguna foto que yo ya edité de la misma escena.\n"
+        "3. Di qué necesita esta foto y elige solo esos ajustes. Si ya está bien, no la toques.\n"
         "4. Crea un snapshot y aplica con apply_develop_settings del MCP lightroom-classic.\n"
         "5. Explícame qué cambiaste y por qué."
     )
@@ -366,6 +418,11 @@ def main() -> None:
         from .watch import main as watch_main
 
         watch_main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "publicar":
+        from .publicar import main as publicar_main
+
+        publicar_main()
         return
     mcp.run()
 
