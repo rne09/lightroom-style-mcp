@@ -27,7 +27,7 @@ PASO_IA = "Estilo aprendido (MCP)"
 _NO_EDICION = re.compile(r"^(import|publi|export)", re.I)
 
 
-def _solo_ia(steps: list[dict]) -> bool:
+def solo_ia(steps: list[dict]) -> bool:
     """True si lo último que se hizo en la foto fue la edición de la IA.
 
     Esas fotos no se aprenden (el estilo se copiaría a sí mismo). Si después la retocas tú, sí cuenta.
@@ -63,7 +63,7 @@ def remember(catalog: Catalog) -> None:
     photos = catalog.photos()
     edited = [p for p in photos if p.has_edits and p.settings]
     histories = catalog.history_all([p.local_id for p in edited])
-    edited = [p for p in edited if not _solo_ia(histories.get(p.local_id, []))]
+    edited = [p for p in edited if not solo_ia(histories.get(p.local_id, []))]
     keep = {p.global_id for p in edited}
     with closing(_connect()) as con, con:
         for p in photos:

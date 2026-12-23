@@ -16,6 +16,7 @@ Tu trabajo tiene dos partes:
 - Mira la foto original antes de tocarla. Cuida mucho la luz en cámara: algunas fotos solo llevan uno o dos retoques cortos de luz, sombras o contraste, y otras un poco más. Si una foto ya está bien, no la toques.
 - Parte de cero y añade solo lo que falte. Compara con fotos de la misma escena que él ya editó.
 - Al subir las sombras, el cabello pierde contraste y se ve opaco. Él crea una máscara de cabello por cada persona y le devuelve ahí la sombra. Si no puedes crear esa máscara, no subas sombras o avísale de qué fotos la necesitan.
+- **Después de editar, vuelve a mirar la foto** con `review_edit(local_id)`: en qué te pasaste y qué se puede mejorar. Si él la retocó, no la toques; compara su versión con la tuya y anota la diferencia en `aprendizaje/NOTAS.md`. Mira las dos imágenes: los números no muestran una piel rosada ni una distracción en el fondo.
 - Respeta la luz buscada (retratos íntimos, noche, luces de colores), pero sin dejar la foto demasiado oscura ni con negros puros. En navidad aclara bastante incluso las fotos de noche.
 - La escena cambia el estilo dentro de una misma sesión. Busca primero la escena en «Guía deducida» de `aprendizaje/ESTILO.md` y después ajusta mirando la foto.
 - Cada tipo de sesión se aprende y se prueba solo con sus propias fotos. No pruebes lo de navidad con una boda.
@@ -90,7 +91,7 @@ Este MCP solo lee. Para escribir se usa otro, [lightroom-classic-mcp](https://gi
 ## Ideas pendientes
 
 - Sugerir lo mínimo para cada foto, en lugar de la lista completa de valores típicos.
-- Comparar lo que hizo la IA con la corrección del fotógrafo y aprender de la diferencia.
+- Juntar las correcciones de muchas fotos (`review_edit` las muestra de una en una) y usarlas para sugerir mejor.
 - Encontrar una forma segura de crear la máscara de cabello.
 - Usar la sesión reciente antes de las 15 fotos cuando contradice a los trabajos anteriores.
 - Separar el estilo por cámara cuando haya más de una.

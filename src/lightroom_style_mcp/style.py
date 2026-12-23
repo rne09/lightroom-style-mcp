@@ -569,6 +569,36 @@ def compare(profile: dict, category: str | None, photo_edit: PhotoEdit) -> dict:
     return {"categoria_usada": used, "fuera_de_tu_rango": fuera, "dentro_de_tu_rango": dentro}
 
 
+def corrections(edit: PhotoEdit, ai_step: str) -> dict | None:
+    """Qué cambió en la foto después de la última edición de la IA. None si la IA no la editó."""
+    idx = max((i for i, s in enumerate(edit.steps) if (s["nombre"] or "").startswith(ai_step)), default=None)
+    if idx is None:
+        return None
+    ia = parse_settings(edit.steps[idx]["_raw"])
+    cambios = {}
+    for key, (sdk, default, _) in PARAMS.items():
+        fin, antes = edit.value(key), _num(ia.get(key))
+        if antes is None:  # la IA no lo tocó: vale lo que traía la foto
+            de_camara = edit.as_shot_temp if key == "Temperature" else _num(edit.initial.get(key))
+            antes = default if de_camara is None else de_camara
+        if fin is not None and antes is not None and abs(fin - antes) > 1e-6:
+            cambios[sdk] = {"ia": antes, "final": fin, "cambio": round(fin - antes, 2)}
+        elif fin is not None and antes is None and edit.final.get("WhiteBalance") == "Custom":
+            cambios[sdk] = {"ia": "como vino de la cámara", "final": fin}
+    antes_masc = [m["tipo"] for m in mask_summary(ia)]
+    nuevas = []
+    for m in mask_summary(edit.final):
+        if m["tipo"] in antes_masc:
+            antes_masc.remove(m["tipo"])
+        else:
+            nuevas.append(m)
+    return {
+        "cambios": cambios,
+        "mascaras_nuevas": nuevas,
+        "pasos_despues": [s["nombre"] for s in edit.steps[idx + 1 :] if s["nombre"]],
+    }
+
+
 def make_photo_edit(catalog: Catalog, local_id: int) -> PhotoEdit:
     photos = catalog.photos(local_ids=[local_id])
     if not photos:

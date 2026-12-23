@@ -93,6 +93,7 @@ Vuelve a aprender cada vez que Lightroom guarda cambios en el catálogo.
 | `view_photo` | Ver la foto editada (vista previa de Lightroom) y/o el original del RAW |
 | `analyze_photo` | Brillo, contraste, histograma, recortes y dominante de color |
 | `suggest_edit` | La foto original y tu referencia de estilo, para elegir solo los ajustes que esa foto necesita |
+| `review_edit` | Revisar una foto después de editarla: cómo quedó y, si la retocaste, en qué se pasó o se quedó corta la IA |
 | `save_rule` | Guardar una regla tuya explicada con palabras (ej. "si subo sombras, recupero el cabello con una máscara"). Lo que deduce la IA se guarda aparte |
 | `compare_to_style` | Qué deslizadores de una foto se salen de tu rango habitual |
 

@@ -12,8 +12,8 @@ from . import cuando, previews
 from .catalog import Catalog, find_catalogs
 from .categories import UNCLASSIFIED, Classifier, known_categories
 from .config import PROFILE_FILE, load_config, load_profile, save_config
-from .memory import learn
-from .style import PARAMS, compare, default_category, describe_settings, make_photo_edit, suggest
+from .memory import PASO_IA, learn, solo_ia
+from .style import PARAMS, compare, corrections, default_category, describe_settings, make_photo_edit, suggest
 
 # Regla de edición: el estilo aprendido orienta, pero manda lo que se ve en cada foto.
 MIRAR_ANTES = (
@@ -21,6 +21,11 @@ MIRAR_ANTES = (
     "solo necesitan uno o dos retoques cortos (luz, sombras o contraste) y otras un poco más. Parte de cero y "
     "aplica solo lo que la foto pida; los valores típicos son una referencia, no una receta para todas. "
     "Cumple 'reglas_del_fotografo' si las hay y parte de 'guia_deducida' para esa escena. Compárala con las que ya editó de la misma escena y respeta la luz buscada (retratos oscuros, luces de color)."
+)
+
+REVISAR = (
+    "Vuelve a mirar la foto ya editada: ¿la cara tiene luz?, ¿hay negros puros o blancos quemados?, ¿lo blanco se ve gris por bajar demasiado las iluminaciones?, ¿la piel quedó "
+    "rosada o verdosa?, ¿el cabello perdió fuerza?, ¿se cortaron los pies o queda algo que distraiga? "
 )
 
 mcp = MCPServer(
@@ -31,7 +36,7 @@ mcp = MCPServer(
         "list_sessions (revisar categorías) -> learn_style -> get_style. Para editar una foto: "
         "suggest_edit(local_id), que devuelve la foto original y tu referencia de estilo; elige solo los "
         "ajustes que necesite y aplícalos con apply_develop_settings del MCP lightroom-classic, si está "
-        "instalado. " + MIRAR_ANTES + " view_photo muestra la foto (editada u original) sin capturas. "
+        "instalado. " + MIRAR_ANTES + " Después de editar, revisa siempre el resultado con review_edit. view_photo muestra la foto (editada u original) sin capturas. "
         "Los local_id son los mismos que usa el MCP lightroom-classic."
     ),
 )
@@ -393,6 +398,30 @@ def compare_to_style(local_id: int, category: str | None = None) -> str:
 
 
 @mcp.tool()
+def review_edit(local_id: int) -> list:
+    """Revisa una foto DESPUÉS de que la IA la editó: muestra cómo quedó junto a la original y, si el fotógrafo la
+    retocó, qué cambió él. Sirve para ver en qué se pasó la IA, qué le faltó y qué mejorar en la próxima."""
+    edit = make_photo_edit(cat(), local_id)
+    cambio = corrections(edit, PASO_IA)
+    if cambio is None:
+        return [_json({"estado": f"Sin edición de la IA: no tiene el paso de historial '{PASO_IA}'."})]
+    retocada = not solo_ia(edit.steps)
+    data = {
+        "estado": "retocada después de la IA" if retocada else "tal como la dejó la IA",
+        "que_hacer": (
+            "No la toques: compara las dos versiones, di en qué te pasaste o te quedaste corto y anótalo. "
+            "'cambios' incluye todo lo hecho después de la IA."
+            if retocada else REVISAR + "Corrige solo lo que haga falta."
+        ),
+        **cambio,
+    }
+    path = previews.edited_preview_path(cat(), local_id)
+    if path:
+        data["como_quedo"] = previews.image_stats(previews.load_image(path, edit.photo.orientation))
+    return [_json(data), *view_photo(local_id, "ambas")]
+
+
+@mcp.tool()
 def list_categories() -> str:
     """Lista los tipos de sesión que el MCP sabe reconocer y las palabras que usa para cada uno."""
     from .categories import DEFAULT_RULES
@@ -414,7 +443,8 @@ def editar_como_yo(local_id: str) -> str:
         "2. Mira con view_photo(version='ambas') alguna foto que yo ya edité de la misma escena.\n"
         "3. Di qué necesita esta foto y elige solo esos ajustes. Si ya está bien, no la toques.\n"
         "4. Crea un snapshot y aplica con apply_develop_settings del MCP lightroom-classic.\n"
-        "5. Explícame qué cambiaste y por qué."
+        "5. Revisa el resultado con review_edit(local_id). " + REVISAR + "Corrige en qué te pasaste o qué faltó.\n"
+        "6. Explícame qué cambiaste y por qué."
     )
 
 
