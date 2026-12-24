@@ -21,6 +21,14 @@ Exportó las 35, las miró, corrigió 17 y volvió a exportar. Lo que arregló e
 - En una del jardín bajó las sombras de +85 a +55: se había pasado abriéndolas.
 - En dos fotos de grupo aclaró una zona con un degradado (exposición local +0.12 y +0.14 en la escala de −1 a 1), en lugar de subir toda la exposición.
 
+## Pesebre con niños (2026-12-23, 26 fotos editadas por la IA)
+
+Pidió «el histograma a la mitad»: ni muy negro ni muy brillante. **Los valores son criterio de la IA; él todavía no los ha revisado.**
+
+- **Recorte (regla suya para esta sesión):** 4:3 en las del pesebre, para que solo se vea la choza, sin techo de la casa, paredes ni muebles. Las de grupo, solo reveladas y sin recorte.
+- Pesebre con flash: exposición +0.50, sombras +42, iluminaciones −60, negros +25. Con luz cálida: temperatura 5300 / matiz 5 y exposición de +0.20 a +0.90 según la foto. Se dejó la luz roja de un lado, porque es parte del decorado.
+- Quiere rapidez: aplica primero, enseña y corrige después.
+
 ## Boda (115 fotos editadas por él)
 
 - Prueba: aprender de las 51 primeras y acertar las 59 siguientes en color. Se acercó en iluminaciones (92 %), temperatura (61 %), exposición (59 %), sombras (59 %) y contraste (53 %). Falló en blancos (15 %) y grano (0 %).

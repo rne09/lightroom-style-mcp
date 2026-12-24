@@ -90,6 +90,8 @@ Este MCP solo lee. Para escribir se usa otro, [lightroom-classic-mcp](https://gi
 - `export_photos` puede dar error de conexión y seguir exportando por detrás. Mira la carpeta antes de repetirlo.
 - Lightroom acepta un solo programa conectado a la vez.
 - Si no conecta y Lightroom está abierto, puede ser que su cliente rechace conexiones de más de una hora (`max_port_file_age_s`). Prueba primero `Lightroom MCP: Restart Bridge` en el menú de extras de módulos.
+- Si una llamada se queda colgada sin error, es ese mismo límite: el cliente espera para siempre. Cancélala y usa su propia clase `AsyncLightroomBridge(BridgeConfig(max_port_file_age_s=1e9))` desde un script con el Python de su `.venv`: `develop.apply_settings` y `catalog.export_photos`. Así 26 fotos se aplicaron en segundos. Compruébalo al empezar, no después de esperar.
+- El puente no importa fotos: pide al dueño que las importe él.
 - Su código permite seleccionar a la persona entera, pero no solo el cabello. No se han probado las máscaras.
 
 ## Ideas pendientes

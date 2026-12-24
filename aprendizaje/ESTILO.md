@@ -24,29 +24,29 @@ Archivo generado con `uv run lightroom-style-mcp publicar`; no lo edites a mano.
 
 ## Por tipo de sesión
 
-### boda: aprendido (115 fotos)
+### boda: aprendido (173 fotos)
 
 | Ajuste | Típico | Rango habitual | Lo usa en |
 |---|---|---|---|
-| Temperature | 3913 | 3865 a 4300 | 100 % |
-| Tint | 11 | 11 a 20.5 | 100 % |
-| Exposure | 0.76 | 0.4 a 0.95 | 100 % |
-| Contrast | 25 | 6 a 41 | 98 % |
-| Highlights | -100 | -100 a -100 | 100 % |
-| Shadows | 38 | 23.5 a 51.5 | 98 % |
-| Whites | -51 | -100 a -3.5 | 98 % |
-| Blacks | 0 | 0 a 9 | 54 % |
-| Vibrance | 0 | 0 a 15 | 43 % |
-| Saturation | 0 | 0 a 1.5 | 43 % |
-| GrainAmount | 17 | 0 a 17 | 56 % |
-| SaturationAdjustmentOrange | 0 | -9 a 0 | 35 % |
+| Temperature | 4300 | 3865 a 4450 | 100 % |
+| Tint | 15 | 11 a 25 | 100 % |
+| Exposure | 0.8 | 0.5 a 1 | 99 % |
+| Contrast | 15 | 10 a 39 | 98 % |
+| Highlights | -100 | -100 a -82 | 99 % |
+| Shadows | 38 | 21 a 51 | 98 % |
+| Whites | -33 | -100 a 10 | 98 % |
+| Blacks | 8 | 0 a 14 | 69 % |
+| Vibrance | 3 | 0 a 15 | 62 % |
+| Saturation | 1 | 0 a 3 | 62 % |
+| GrainAmount | 0 | 0 a 17 | 37 % |
+| SaturationAdjustmentOrange | 0 | -5 a 0 | 39 % |
 
-- Blanco y negro: 17 %. Recorte: 83 %.
-- Máscara «Degradado lineal» en el 40 %: Exposure2012 +0.09, Highlights2012 -1 (escala de −1 a 1).
+- Blanco y negro: 14 %. Recorte: 86 %.
+- Máscara «Degradado lineal» en el 34 %: Exposure2012 +0.09, Highlights2012 -1 (escala de −1 a 1).
 - Máscara «Degradado radial (invertida)» en el 9 %: Exposure2012 -0.12, Highlights2012 -1, Whites2012 -0.42 (escala de −1 a 1).
-- Máscara «Degradado radial» en el 4 %: Exposure2012 +0.05, Highlights2012 -0.97 (escala de −1 a 1).
-- Máscara «Fondo» en el 3 %: Clarity2012 -0.44, Texture -0.03 (escala de −1 a 1).
-- Orden habitual: Pegar ajustes → Ajustes automáticos → Equilibrio de blancos: A medida → Ángulo de recorte → Iluminaciones → Rectángulo de recorte → Convertir a blanco y negro → Exposición.
+- Máscara «Degradado radial» en el 4 %: Exposure2012 +0.07, Highlights2012 -0.95, Shadows2012 +0.22 (escala de −1 a 1).
+- Máscara «Fondo» en el 2 %: Clarity2012 -0.44, Texture -0.03 (escala de −1 a 1).
+- Orden habitual: Estilo aprendido → Ajustes automáticos → Pegar ajustes → Equilibrio de blancos: A medida → Ajustes de sincronización → Rectángulo de recorte → Convertir a blanco y negro → Ángulo de recorte.
 
 ### navidad: aprendido (35 fotos)
 
